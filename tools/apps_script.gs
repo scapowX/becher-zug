@@ -49,7 +49,10 @@ function computeState(evSheet) {
     }
     for (let i = startIdx; i < rows.length; i++) {
       const action = String(rows[i][2] || '');
-      const day = String(rows[i][3] || '');
+      const rawDay = rows[i][3];
+      const day = rawDay instanceof Date
+        ? Utilities.formatDate(rawDay, Session.getScriptTimeZone(), 'yyyy-MM-dd')
+        : String(rawDay || '').slice(0, 10);
       const val = Number(rows[i][4] || 0);
       if (action === 'add' && day) {
         history[day] = (history[day] || 0) + (val || 1);

@@ -356,10 +356,26 @@ const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbylWiGWGi7xxc5
 const KEY = 'becherzug.v1';
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function normalizeDayKey(k) {
+  const s = String(k || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s.replace(/\s*\([^)]*\)\s*$/, ''));
+  return isNaN(d) ? null : dayKey(d);
+}
+function normalizeHistory(obj) {
+  const out = {};
+  if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) {
+      const dk = normalizeDayKey(k), n = Number(v) || 0;
+      if (dk && n > 0) out[dk] = (out[dk] || 0) + n;
+    }
+  }
+  return out;
+}
 let S = (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
 })() || { total: 0, history: {}, goal: 7, seen: 0, sound: true };
-S.history ||= {}; S.goal ||= 7; S.seen ??= 0; S.sound ??= true;
+S.history = normalizeHistory(S.history); S.goal ||= 7; S.seen ??= 0; S.sound ??= true;
 S.queue ||= []; S.syncUrl ||= ''; S.syncedOnce ||= false;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const syncUrl = () => (S.syncUrl || DEFAULT_SYNC_URL || '').trim();
@@ -388,7 +404,7 @@ function enqueueEvent(action, day = dayKey(), value = 1) {
 
 function applyRemote(data) {
   if (!data || !data.ok) return;
-  const rHist = data.history && typeof data.history === 'object' ? data.history : {};
+  const rHist = normalizeHistory(data.history);
   const rTotal = Number(data.total) || 0;
   const rGoal = Number(data.goal) || 7;
   // First-time connect to an empty sheet while this device already has cups: upload local history once
