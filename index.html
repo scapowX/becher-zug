@@ -887,8 +887,8 @@ function renderCard(el, idx, revealed, animate = false) {
   }
   if (owned && idx >= S.seen) el.classList.add('isnew');
   const order = tileOrder(idx);
-  const openTiles = owned ? 9 : revealed * 3;
-  const prevOpen = animate && !owned ? (revealed - 1) * 3 : openTiles;
+  const openTiles = owned ? 9 : revealed;
+  const prevOpen = animate && !owned ? revealed - 1 : openTiles;
   let tiles = '';
   if (!owned) {
     const open = new Set(order.slice(0, prevOpen));
