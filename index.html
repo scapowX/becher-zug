@@ -352,7 +352,7 @@ const imgSrc = t => 'images/' + (CREDITS[t.id]?.file || t.id + '.jpg');
    ===================================================================== */
 // Optional: paste your deployed Google Apps Script Web App URL (.../exec) here
 // so every device syncs automatically without typing it in Settings.
-const DEFAULT_SYNC_URL = '';
+const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbylWiGWGi7xxc5d5jnNeNVT43k41ox6coa8HDQwQ1_hvNT0eC718cEkLtsAsOtZrFgB/exec';
 const KEY = 'becherzug.v1';
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
