@@ -1,6 +1,6 @@
 // Offline support: the app works without internet once it was opened once.
 // Bump VERSION whenever files change so phones pick up the update.
-const VERSION = 'becherzug-v1';
+const VERSION = 'becherzug-v2';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './images/credits.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname === 'script.google.com' || url.hostname === 'script.googleusercontent.com') return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html');
   if (isPage) {
     // network first for the page itself so updates arrive quickly

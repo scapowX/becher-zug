@@ -6,9 +6,21 @@ Eine kleine Web-App (HTML + three.js), die Kinder zum Wassertrinken motiviert.
 - **Tagesziel:** 7 Becher pro Tag (in den Einstellungen änderbar). Der Zug fährt oben von Station zu Station. Um Mitternacht beginnt der Tageszähler neu.
 - **Zug-Karten:** alle 3 Becher gibt es eine neue Karte. Bei Becher 1 und 2 werden schon Puzzleteile der nächsten Karte aufgedeckt. Becher, die nicht für eine Karte gereicht haben, zählen am nächsten Tag weiter.
 - **Galerie:** alle Karten mit Höchstgeschwindigkeit, Land, Baujahr und einem Fun-Fact (🔊 liest die Karte vor). Sortierbar nach Nummer oder Geschwindigkeit.
-- **Einstellungen (⚙️):** Wochenübersicht, Tagesziel, Ton, letzten Becher zurücknehmen, alles zurücksetzen, Bildnachweise.
+- **Einstellungen (⚙️):** Trink-Statistik (7 / 14 / 30 Tage, Durchschnitt, Serie, Ziel-Tage), optionaler Google-Sheets-Sync über mehrere Geräte, Tagesziel, Ton, letzten Becher zurücknehmen, alles zurücksetzen, Bildnachweise.
 
-Alle Daten werden nur lokal auf dem Gerät gespeichert (`localStorage`).
+Standardmäßig werden alle Daten lokal (`localStorage`) gespeichert. Optional lassen sich mehrere Geräte über Google Sheets synchronisieren.
+
+## Synchronisation über mehrere Geräte (Google Sheets)
+
+1. Neues Google Sheet erstellen (https://sheets.new), z. B. `Becher-Zug`.
+2. Menü **Erweiterungen → Apps Script**, den Code aus `tools/apps_script.gs` einfügen und speichern.
+3. **Bereitstellen → Neue Bereitstellung → Web-App**:
+   - Ausführen als: *Ich*
+   - Zugriff: *Jeder*
+   - Web-App-URL (`https://script.google.com/macros/s/.../exec`) kopieren.
+4. Entweder in `index.html` bei `DEFAULT_SYNC_URL` eintragen und pushen (dann syncen alle Geräte automatisch), **oder** in der App unter **⚙️ → Geräte synchronisieren** einfügen und per **„Link kopieren“** auf weitere Handys übertragen.
+
+Das Sheet pflegt automatisch die Tabs `Events` (Sync-Log) und `Tagesstatistik` (übersichtliche Tagestabelle). Offline getippte Becher werden zwischengespeichert und automatisch nachgesendet, sobald wieder Internet da ist.
 
 ## Lokal starten
 

@@ -145,14 +145,32 @@
   @keyframes wob { 50% { transform: rotate(-6deg) scale(1.1); } }
   .goalText { font-size: 22px; margin: 6px 0; }
 
-  #settingsOv .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef2f6; font-size: 17px; gap: 10px; }
-  .smallBtn { background: #e8f1fa; color: var(--ink); padding: 8px 14px; border-radius: 14px; font-size: 15px; font-weight: 600; }
+  #settingsOv .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef2f6; font-size: 16px; gap: 10px; }
+  .smallBtn { background: #e8f1fa; color: var(--ink); padding: 7px 12px; border-radius: 14px; font-size: 14px; font-weight: 600; }
   .smallBtn.danger { background: #fde4e2; color: #b3261e; }
-  #week { display: flex; gap: 6px; justify-content: space-between; margin: 8px 0 4px; }
-  #week .d { flex: 1; text-align: center; font-size: 13px; }
-  #week .bar { height: 60px; background: #eef4fa; border-radius: 8px; position: relative; overflow: hidden; margin-bottom: 3px; }
-  #week .bar div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--blue); }
+  .statHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #statRange { display: flex; gap: 4px; }
+  #statRange .seg { padding: 4px 10px; font-size: 13px; border-radius: 12px; }
+  .statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .statCard { background: #f3f8fd; border-radius: 14px; padding: 8px 10px; text-align: center; }
+  .statCard b { display: block; font-size: 20px; color: var(--blue-dark); line-height: 1.15; }
+  .statCard span { font-size: 12px; color: #557; }
+  .chartWrap { position: relative; padding-bottom: 2px; }
+  #week { display: flex; gap: 5px; justify-content: space-between; margin: 6px 0 2px; align-items: flex-end; }
+  #week.compact { gap: 2px; }
+  #week .d { flex: 1; text-align: center; font-size: 12px; cursor: pointer; min-width: 0; }
+  #week .bar { height: 74px; background: #eef4fa; border-radius: 7px; position: relative; overflow: hidden; margin-bottom: 3px; }
+  #week.compact .bar { border-radius: 4px; }
+  #week .bar div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--blue); transition: height .3s; }
   #week .bar.ok div { background: var(--green); }
+  #week .d.sel .bar { outline: 2px solid var(--blue-dark); }
+  .goalLine { position: absolute; left: 0; right: 0; border-top: 2px dashed rgba(232,69,60,.45); pointer-events: none; z-index: 2; }
+  #dayNote { font-size: 13px; color: #456; text-align: center; min-height: 18px; margin: 2px 0 8px; }
+  .syncBox { background: #f3f8fd; border-radius: 14px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+  .syncTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #syncStatus { font-weight: 600; font-size: 14px; }
+  .syncForm { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .syncForm input { flex: 1; min-width: 160px; font-family: inherit; font-size: 13px; padding: 7px 10px; border-radius: 10px; border: 1px solid #c5d7e8; background: #fff; color: var(--ink); }
   #credits { font-size: 11px; color: #667; line-height: 1.4; max-height: 160px; overflow: auto; margin-top: 6px; }
   #credits a { color: #667; }
 
@@ -245,9 +263,41 @@
   <div class="sheet">
     <button class="iconBtn close" data-close>✖️</button>
     <h2>Einstellungen</h2>
-    <div><b>Letzte 7 Tage</b></div>
-    <div id="week"></div>
-    <div class="row"><span>Becher insgesamt</span><b id="setTotal">0</b></div>
+    <div class="statHead">
+      <b>Trink-Statistik</b>
+      <div id="statRange">
+        <button class="seg on" data-days="7">7 T</button>
+        <button class="seg" data-days="14">14 T</button>
+        <button class="seg" data-days="30">30 T</button>
+      </div>
+    </div>
+    <div class="statGrid">
+      <div class="statCard"><b id="stAvg">0</b><span>Ø Becher / Tag</span></div>
+      <div class="statCard"><b id="stGoals">0</b><span>Ziel erreicht ⭐</span></div>
+      <div class="statCard"><b id="stStreak">0</b><span>Serie (Tage)</span></div>
+      <div class="statCard"><b id="setTotal">0</b><span>Becher gesamt</span></div>
+    </div>
+    <div class="chartWrap">
+      <div class="goalLine" id="goalLine"></div>
+      <div id="week"></div>
+    </div>
+    <div id="dayNote"></div>
+
+    <div class="syncBox">
+      <div class="syncTop">
+        <span id="syncStatus">⚪ Nur lokal</span>
+        <button class="smallBtn" id="syncNowBtn">🔄 Sync</button>
+      </div>
+      <details id="syncDetails" style="margin-top:6px">
+        <summary style="cursor:pointer;color:#456">Geräte synchronisieren (Google Sheets)</summary>
+        <div class="syncForm">
+          <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          <button class="smallBtn" id="syncSaveBtn">Speichern</button>
+          <button class="smallBtn" id="syncShareBtn">Link kopieren</button>
+        </div>
+      </details>
+    </div>
+
     <div class="row"><span>Tagesziel</span><span><button class="smallBtn" id="goalMinus">−</button> <b id="setGoal">7</b> <button class="smallBtn" id="goalPlus">+</button></span></div>
     <div class="row"><span>Ton</span><button class="smallBtn" id="soundToggle">An</button></div>
     <div class="row"><span>Aus Versehen getippt?</span><button class="smallBtn" id="undoBtn">Letzten Becher zurücknehmen</button></div>
@@ -298,8 +348,11 @@ fetch('images/credits.json').then(r => r.json()).then(c => { CREDITS = c; render
 const imgSrc = t => 'images/' + (CREDITS[t.id]?.file || t.id + '.jpg');
 
 /* =====================================================================
-   STATE (localStorage)
+   STATE (localStorage) + OPTIONAL GOOGLE SHEETS SYNC
    ===================================================================== */
+// Optional: paste your deployed Google Apps Script Web App URL (.../exec) here
+// so every device syncs automatically without typing it in Settings.
+const DEFAULT_SYNC_URL = '';
 const KEY = 'becherzug.v1';
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -307,10 +360,112 @@ let S = (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
 })() || { total: 0, history: {}, goal: 7, seen: 0, sound: true };
 S.history ||= {}; S.goal ||= 7; S.seen ??= 0; S.sound ??= true;
+S.queue ||= []; S.syncUrl ||= ''; S.syncedOnce ||= false;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const syncUrl = () => (S.syncUrl || DEFAULT_SYNC_URL || '').trim();
 const today = () => S.history[dayKey()] || 0;
 const cardsOwned = () => Math.min(TRAINS.length, Math.floor(S.total / CUPS_PER_CARD));
 const partial = () => cardsOwned() >= TRAINS.length ? 0 : S.total % CUPS_PER_CARD;
+
+// Allow one-tap device setup via ?sync=<apps-script-url>
+(() => {
+  const u = new URLSearchParams(location.search).get('sync');
+  if (u && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u.trim())) {
+    if (S.syncUrl !== u.trim()) { S.syncUrl = u.trim(); S.syncedOnce = false; save(); }
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+
+let syncState = 'idle', lastSyncAt = 0, syncInFlight = false;
+const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+function enqueueEvent(action, day = dayKey(), value = 1) {
+  if (!syncUrl()) return;
+  S.queue.push({ id: uid(), action, day, value, ts: new Date().toISOString() });
+  save();
+  syncNow();
+}
+
+function applyRemote(data) {
+  if (!data || !data.ok) return;
+  const rHist = data.history && typeof data.history === 'object' ? data.history : {};
+  const rTotal = Number(data.total) || 0;
+  const rGoal = Number(data.goal) || 7;
+  // First-time connect to an empty sheet while this device already has cups: upload local history once
+  if (!S.syncedOnce && rTotal === 0 && Object.keys(rHist).length === 0 && S.total > 0 && S.queue.length === 0) {
+    for (const [d, n] of Object.entries(S.history)) {
+      if (n > 0) S.queue.push({ id: uid(), action: 'add', day: d, value: n, ts: new Date().toISOString() });
+    }
+    if (S.goal !== 7) S.queue.push({ id: uid(), action: 'goal', day: dayKey(), value: S.goal, ts: new Date().toISOString() });
+    S.syncedOnce = true; save();
+    syncNow();
+    return;
+  }
+  const goalChanged = S.goal !== rGoal;
+  S.history = rHist;
+  S.total = rTotal;
+  S.goal = rGoal;
+  S.seen = Math.min(S.seen, cardsOwned());
+  S.syncedOnce = true;
+  save();
+  if (goalChanged) buildTrack();
+  updateUI();
+  if (document.getElementById('settingsOv')?.classList.contains('open')) renderSettings();
+}
+
+async function syncNow() {
+  const url = syncUrl();
+  if (!url || syncInFlight) return;
+  syncInFlight = true; syncState = 'syncing'; updateSyncBadge();
+  try {
+    let data;
+    if (S.queue.length) {
+      const batch = S.queue.slice();
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ events: batch })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      data = await r.json();
+      if (data && data.ok) {
+        const sent = new Set(batch.map(e => e.id));
+        S.queue = S.queue.filter(e => !sent.has(e.id));
+        save();
+      }
+    } else {
+      const r = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      data = await r.json();
+    }
+    if (!data || !data.ok) throw new Error(data?.error || 'Sync failed');
+    syncState = 'ok'; lastSyncAt = Date.now();
+    applyRemote(data);
+  } catch {
+    syncState = 'offline';
+  } finally {
+    syncInFlight = false;
+    updateSyncBadge();
+    if (syncState === 'ok' && S.queue.length) syncNow();
+  }
+}
+
+function updateSyncBadge() {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  if (!syncUrl()) { el.textContent = '⚪ Nur lokal (nicht verbunden)'; return; }
+  if (syncState === 'syncing') { el.textContent = '🔄 Synchronisiere…'; return; }
+  if (syncState === 'offline') {
+    el.textContent = S.queue.length ? `🟡 Offline (${S.queue.length} ausstehend)` : '🟡 Offline';
+    return;
+  }
+  if (lastSyncAt) {
+    const mins = Math.floor((Date.now() - lastSyncAt) / 60000);
+    el.textContent = mins < 1 ? '🟢 Synchronisiert (gerade eben)' : `🟢 Synchronisiert (vor ${mins} Min.)`;
+  } else {
+    el.textContent = '🟢 Verbunden';
+  }
+}
 
 /* =====================================================================
    SOUND (WebAudio, synthesized – no files needed)
@@ -596,6 +751,7 @@ function onDrinkDone() {
   S.total++;
   S.history[dayKey()] = today() + 1;
   save();
+  enqueueEvent('add', dayKey(), 1);
   const t = today();
   showBubble(t === S.goal ? 'Geschafft! ⭐' : ['Prost! 💧', 'Lecker! 💦', 'Super! 👍', 'Toll! 🚂', 'Weiter so! 💪'][S.total % 5]);
   updateUI(true);
@@ -814,40 +970,121 @@ function showGoal() {
   open('goalOv'); SFX.whistle(); confetti();
 }
 
-/* settings */
+/* settings & statistics */
+let statDays = 7, selectedDay = null;
+function calcStreaks() {
+  let cur = 0, d = new Date();
+  // If today hasn't hit the goal yet, still count streak up through yesterday
+  if ((S.history[dayKey(d)] || 0) < S.goal) d.setDate(d.getDate() - 1);
+  while ((S.history[dayKey(d)] || 0) >= S.goal) { cur++; d.setDate(d.getDate() - 1); }
+  const keys = Object.keys(S.history).filter(k => S.history[k] >= S.goal).sort();
+  let best = cur, run = 0, prev = null;
+  for (const k of keys) {
+    const t = new Date(k + 'T12:00:00');
+    if (prev && Math.round((t - prev) / 86400000) === 1) run++; else run = 1;
+    if (run > best) best = run;
+    prev = t;
+  }
+  return { cur, best };
+}
+
 function renderSettings() {
   $('setTotal').textContent = S.total;
   $('setGoal').textContent = S.goal;
   $('soundToggle').textContent = S.sound ? 'An 🔊' : 'Aus 🔇';
-  const wk = $('week'); wk.innerHTML = '';
-  const names = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const maxC = Math.max(S.goal, ...Object.values(S.history));
-  for (let i = 6; i >= 0; i--) {
+  $('syncUrlInput').value = S.syncUrl || DEFAULT_SYNC_URL || '';
+  updateSyncBadge();
+
+  const days = [];
+  for (let i = statDays - 1; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const n = S.history[dayKey(d)] || 0;
-    wk.insertAdjacentHTML('beforeend', `<div class="d"><div class="bar${n >= S.goal ? ' ok' : ''}"><div style="height:${n / maxC * 100}%"></div></div>${names[d.getDay()]}<br><b>${n}</b>${n >= S.goal ? '⭐' : ''}</div>`);
+    const k = dayKey(d);
+    days.push({ d, k, n: S.history[k] || 0 });
+  }
+  const sum = days.reduce((a, x) => a + x.n, 0);
+  const goals = days.filter(x => x.n >= S.goal).length;
+  const activeDays = days.filter(x => x.n > 0).length || 1;
+  const avg = (sum / activeDays).toFixed(1).replace('.', ',');
+  const { cur, best } = calcStreaks();
+  $('stAvg').textContent = sum ? avg : '0';
+  $('stGoals').textContent = `${goals} / ${statDays}`;
+  $('stStreak').textContent = best > cur ? `${cur} (Best: ${best})` : String(cur);
+
+  const wk = $('week'); wk.innerHTML = '';
+  wk.classList.toggle('compact', statDays > 7);
+  const names = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const maxC = Math.max(S.goal, ...days.map(x => x.n), 1);
+  // Position horizontal dashed goal line inside the 74px bar area
+  $('goalLine').style.top = (6 + 74 * (1 - S.goal / maxC)) + 'px';
+
+  for (const item of days) {
+    const { d, k, n } = item;
+    const ok = n >= S.goal;
+    const lbl = statDays === 7
+      ? `${names[d.getDay()]}<br><b>${n}</b>${ok ? '⭐' : ''}`
+      : (d.getDate() === 1 || k === days[0].k || k === days[days.length - 1].k || (statDays === 14 && d.getDay() === 1) ? `${d.getDate()}.${d.getMonth() + 1}.` : '&nbsp;');
+    const div = document.createElement('div');
+    div.className = 'd' + (selectedDay === k ? ' sel' : '');
+    div.innerHTML = `<div class="bar${ok ? ' ok' : ''}"><div style="height:${n / maxC * 100}%"></div></div>${lbl}`;
+    div.onclick = () => {
+      selectedDay = k;
+      $('dayNote').textContent = `${names[d.getDay()]}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.: ${n} Becher${ok ? ' ⭐ Ziel geschafft!' : ''}`;
+      wk.querySelectorAll('.d').forEach(el => el.classList.remove('sel'));
+      div.classList.add('sel');
+    };
+    wk.appendChild(div);
+  }
+  if (!selectedDay || !days.some(x => x.k === selectedDay)) {
+    $('dayNote').textContent = `Gesamt in ${statDays} Tagen: ${sum} Becher (Balken antippen für Details)`;
   }
 }
+document.querySelectorAll('#statRange [data-days]').forEach(b => b.onclick = () => {
+  statDays = Number(b.dataset.days); selectedDay = null;
+  document.querySelectorAll('#statRange [data-days]').forEach(x => x.classList.toggle('on', x === b));
+  renderSettings();
+});
+$('syncNowBtn').onclick = () => {
+  if (!syncUrl()) { $('syncDetails').open = true; toast('Bitte zuerst eine Google-Sheets-URL eintragen.'); return; }
+  syncNow();
+};
+$('syncSaveBtn').onclick = () => {
+  const val = $('syncUrlInput').value.trim();
+  if (val && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(val)) {
+    toast('Bitte eine gültige Apps-Script-URL (.../exec) eingeben.'); return;
+  }
+  S.syncUrl = val; S.syncedOnce = false; save();
+  updateSyncBadge();
+  if (val) { toast('Sync gespeichert – verbinde…'); syncNow(); }
+  else toast('Sync getrennt (nur lokal).');
+};
+$('syncShareBtn').onclick = async () => {
+  const u = syncUrl();
+  if (!u) { toast('Zuerst eine Sync-URL speichern.'); return; }
+  const shareUrl = `${location.origin}${location.pathname}?sync=${encodeURIComponent(u)}`;
+  try { await navigator.clipboard.writeText(shareUrl); toast('Sync-Link kopiert! Auf dem anderen Handy öffnen.'); }
+  catch { prompt('Diesen Link auf dem anderen Handy öffnen:', shareUrl); }
+};
 function renderCredits() {
   $('credits').innerHTML = TRAINS.map((t, i) => {
     const c = CREDITS[t.id]; if (!c) return '';
     return `#${i + 1} ${esc(t.name)}: ${esc(c.artist || 'unbekannt')}, ${esc(c.license)} – <a href="${c.source}" target="_blank" rel="noopener">Quelle</a>`;
   }).join('<br>');
 }
-$('btnSettings').onclick = () => { audio(); renderSettings(); open('settingsOv'); };
-$('goalMinus').onclick = () => { S.goal = Math.max(1, S.goal - 1); save(); buildTrack(); updateUI(); renderSettings(); };
-$('goalPlus').onclick = () => { S.goal = Math.min(15, S.goal + 1); save(); buildTrack(); updateUI(); renderSettings(); };
+$('btnSettings').onclick = () => { audio(); selectedDay = null; renderSettings(); open('settingsOv'); if (syncUrl()) syncNow(); };
+$('goalMinus').onclick = () => { S.goal = Math.max(1, S.goal - 1); save(); enqueueEvent('goal', dayKey(), S.goal); buildTrack(); updateUI(); renderSettings(); };
+$('goalPlus').onclick = () => { S.goal = Math.min(15, S.goal + 1); save(); enqueueEvent('goal', dayKey(), S.goal); buildTrack(); updateUI(); renderSettings(); };
 $('soundToggle').onclick = () => { S.sound = !S.sound; save(); renderSettings(); };
 $('undoBtn').onclick = () => {
   if (today() <= 0) { toast('Heute gibt es noch keinen Becher.'); return; }
   if (!confirm('Den letzten Becher von heute zurücknehmen?')) return;
   S.total = Math.max(0, S.total - 1); S.history[dayKey()] = today() - 1; S.seen = Math.min(S.seen, cardsOwned());
-  save(); updateUI(); renderSettings(); toast('Becher zurückgenommen.');
+  save(); enqueueEvent('undo', dayKey(), 1); updateUI(); renderSettings(); toast('Becher zurückgenommen.');
 };
 $('resetBtn').onclick = () => {
   if (!confirm('Wirklich ALLES löschen? Alle Becher und Karten sind dann weg.')) return;
   if (!confirm('Ganz sicher?')) return;
-  S = { total: 0, history: {}, goal: S.goal, seen: 0, sound: S.sound }; save(); updateUI(); renderSettings();
+  S = { total: 0, history: {}, goal: S.goal, seen: 0, sound: S.sound, queue: S.queue, syncUrl: S.syncUrl, syncedOnce: S.syncedOnce };
+  save(); enqueueEvent('reset', dayKey(), 0); updateUI(); renderSettings();
 };
 
 /* overlays / modal queue */
@@ -897,13 +1134,15 @@ function confStep() {
   if (parts.length) requestAnimationFrame(confStep); else { confRunning = false; cx.clearRect(0, 0, cc.width, cc.height); }
 }
 
-// day change while the app stays open (e.g. after midnight)
+// day change + background sync while the app stays open
 let lastDay = dayKey();
 function checkDay() { if (dayKey() !== lastDay) { lastDay = dayKey(); updateUI(); } }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
-setInterval(checkDay, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDay(); syncNow(); } });
+window.addEventListener('online', () => syncNow());
+setInterval(() => { checkDay(); if (!document.hidden) syncNow(); }, 60000);
 
 buildTrack(); updateUI(); hideHint();
+syncNow();
 
 // offline / install support
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
