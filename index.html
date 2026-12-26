@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Becher-Zug</title>
+<meta name="theme-color" content="#4fb3ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Becher-Zug">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2f8fe8; --blue-dark: #1b5fa8; --sky1: #9fdcff; --sky2: #e8f7ff;
+    --yellow: #ffd23f; --red: #e8453c; --green: #4cc46a; --ink: #18324d;
+    --card: #fffdf6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; font-family: 'Fredoka', system-ui, sans-serif; color: var(--ink);
+    background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 70%, #fff 100%);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  #app {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 0; }
+  #title { font-size: 26px; font-weight: 700; color: var(--blue-dark); letter-spacing: .5px; text-shadow: 0 2px 0 #fff; }
+  .iconBtn { background: rgba(255,255,255,.75); width: 44px; height: 44px; border-radius: 50%; font-size: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+
+  /* ---------- today track ---------- */
+  #todayBox { margin: 8px 14px 0; background: rgba(255,255,255,.8); border-radius: 22px; padding: 10px 14px 8px; box-shadow: 0 3px 10px rgba(30,80,140,.12); }
+  #track { position: relative; height: 54px; margin: 0 6px; }
+  #trackLine { position: absolute; left: 0; right: 0; top: 34px; height: 6px; border-radius: 3px;
+    background: repeating-linear-gradient(90deg, #8a6440 0 6px, #c9a37a 6px 12px); }
+  .station { position: absolute; top: 22px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%;
+    background: #fff; border: 3px solid #b9cde0; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: all .4s; }
+  .station.done { border-color: var(--blue); background: #d8eeff; }
+  .station.goal { border-color: var(--yellow); }
+  .station.goal.done { background: var(--yellow); }
+  #loco { position: absolute; top: -4px; font-size: 30px; margin-left: -18px; transition: left 1.2s cubic-bezier(.5,0,.3,1); }
+  #loco span { display: inline-block; transform: scaleX(-1); }
+  #todayText { text-align: center; font-size: 20px; font-weight: 600; margin-top: 2px; }
+  #todayText b { color: var(--blue); font-size: 26px; }
+
+  /* ---------- 3D scene ---------- */
+  #scene { flex: 1; position: relative; min-height: 0; }
+  #scene canvas { display: block; width: 100%; height: 100%; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 17px; font-weight: 600; color: var(--blue-dark);
+    pointer-events: none; transition: opacity .4s; text-shadow: 0 1px 0 #fff; }
+  #bubbleText { position: absolute; left: 50%; top: 12%; transform: translateX(-50%) scale(0); background: #fff; padding: 8px 18px;
+    border-radius: 20px; font-size: 24px; font-weight: 700; color: var(--blue); box-shadow: 0 4px 14px rgba(0,0,0,.15); pointer-events: none;
+    transition: transform .35s cubic-bezier(.3,1.6,.5,1); white-space: nowrap; }
+  #bubbleText.show { transform: translateX(-50%) scale(1); }
+
+  /* ---------- footer ---------- */
+  footer { display: flex; gap: 12px; padding: 6px 14px 14px; align-items: stretch; }
+  #nextCard { flex: 1; display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.85); border-radius: 20px; padding: 8px;
+    box-shadow: 0 3px 10px rgba(30,80,140,.12); }
+  #nextCard .mini { width: 92px; flex: none; }
+  #nextText { font-size: 16px; line-height: 1.25; }
+  #nextText b { color: var(--blue); }
+  #btnGallery { flex: none; width: 96px; border-radius: 20px; background: var(--yellow); font-size: 15px; font-weight: 700; color: var(--ink);
+    box-shadow: 0 4px 0 #d9a800, 0 6px 12px rgba(0,0,0,.15); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; }
+  #btnGallery:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9a800; }
+  #btnGallery .big { font-size: 32px; line-height: 1; }
+  .badge { position: absolute; top: -6px; right: -6px; background: var(--red); color: #fff; border-radius: 12px; padding: 2px 8px; font-size: 13px; font-weight: 700; display: none; }
+  .pulse { animation: pulse .8s ease-in-out 3; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+
+  /* ---------- train cards ---------- */
+  .tcard { position: relative; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    border: 4px solid #fff; display: flex; flex-direction: column; }
+  .tcard .pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #cfe3f3; }
+  .tcard .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tcard .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .tcard .tile { background: linear-gradient(135deg, #3d8fe0, #2563b0); border: 1px solid rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.75); font-weight: 700; font-size: 1.2em; transition: opacity .6s, transform .6s; }
+  .tcard .tile.open { opacity: 0; transform: scale(.4) rotate(20deg); }
+  .tcard .num { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 1px 6px; z-index: 2; }
+  .tcard .info { padding: 4px 6px 6px; text-align: center; }
+  .tcard .name { font-weight: 700; font-size: 13px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tcard .spd { font-size: 12px; color: var(--blue-dark); font-weight: 600; }
+  .tcard.locked .pic { background: repeating-linear-gradient(45deg, #dfe9f2 0 10px, #eaf1f7 10px 20px); display: flex; align-items: center; justify-content: center; font-size: 34px; color: #9fb6cb; }
+  .tcard.locked .info { color: #9fb6cb; }
+  .tcard.isnew::after { content: 'NEU'; position: absolute; top: 4px; right: 4px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 1px 6px; }
+  .mini.tcard { border-width: 3px; }
+  .mini.tcard .info { display: none; }
+  .mini.tcard .tile { font-size: 12px; }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 20; display: none; background: rgba(15,40,70,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .overlay.open { display: flex; }
+  .sheet { margin: auto; background: #fff; border-radius: 26px; width: min(92vw, 460px); max-height: 90vh; overflow: auto; padding: 18px; position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3); animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .close { position: absolute; top: 10px; right: 10px; z-index: 3; }
+  h2 { margin: 0 0 12px; font-size: 24px; color: var(--blue-dark); text-align: center; }
+  .bigBtn { display: block; margin: 16px auto 0; background: var(--green); color: #fff; font-size: 22px; font-weight: 700; padding: 12px 34px; border-radius: 30px; box-shadow: 0 4px 0 #2f9a4b; }
+  .bigBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f9a4b; }
+
+  #galleryOv .sheet { width: min(96vw, 720px); height: 92vh; max-height: none; display: flex; flex-direction: column; padding: 14px 12px 12px; }
+  #galleryTop { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .seg { background: #e8f1fa; color: var(--ink); padding: 8px 14px; border-radius: 18px; font-size: 15px; font-weight: 600; }
+  .seg.on { background: var(--blue); color: #fff; }
+  #grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px 4px 10px; -webkit-overflow-scrolling: touch; }
+  #grid .tcard { cursor: pointer; }
+
+  #detailOv .sheet { padding: 0; overflow: hidden auto; }
+  #detailPic { position: relative; aspect-ratio: 4/3; background: #cfe3f3; }
+  #detailPic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #detailBody { padding: 14px 18px 18px; }
+  #detailName { font-size: 28px; font-weight: 700; margin: 0; line-height: 1.1; }
+  #detailMeta { color: #557; margin: 4px 0 12px; font-size: 16px; }
+  .speedRow { display: flex; align-items: baseline; gap: 8px; }
+  .speedVal { font-size: 40px; font-weight: 700; color: var(--red); }
+  .speedBar { height: 18px; background: #e8eef5; border-radius: 9px; overflow: hidden; margin: 4px 0 2px; }
+  .speedBar div { height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--green), var(--yellow), var(--red)); width: 0; transition: width 1s cubic-bezier(.3,1,.4,1); }
+  .speedScale { display: flex; justify-content: space-between; font-size: 18px; }
+  #detailFact { font-size: 18px; margin: 12px 0 6px; line-height: 1.3; }
+  #detailCredit { font-size: 11px; color: #889; margin-top: 10px; word-break: break-word; }
+  #detailCredit a { color: #667; }
+  #speak { position: absolute; right: 10px; bottom: 10px; }
+
+  #newCardOv .sheet { text-align: center; background: linear-gradient(180deg, #fff7d6, #fff); }
+  .flipWrap { perspective: 900px; width: min(62vw, 260px); margin: 6px auto 0; }
+  .flipper { position: relative; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.4,1.6,.5,1); }
+  .flipper.flipped { transform: rotateY(180deg); }
+  .flipper .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flipper .back { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(135deg, #3d8fe0, #2563b0); border: 4px solid #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 70px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+  .flipper .front { transform: rotateY(180deg); }
+  #newCardOv .tcard .name { font-size: 18px; white-space: normal; }
+  #newCardOv .tcard .spd { font-size: 16px; }
+
+  #goalOv .sheet { text-align: center; background: linear-gradient(180deg, #fff3b0, #fff); }
+  #goalOv .stars { font-size: 56px; animation: wob 1.2s ease-in-out infinite; }
+  @keyframes wob { 50% { transform: rotate(-6deg) scale(1.1); } }
+  .goalText { font-size: 22px; margin: 6px 0; }
+
+  #settingsOv .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef2f6; font-size: 17px; gap: 10px; }
+  .smallBtn { background: #e8f1fa; color: var(--ink); padding: 8px 14px; border-radius: 14px; font-size: 15px; font-weight: 600; }
+  .smallBtn.danger { background: #fde4e2; color: #b3261e; }
+  #week { display: flex; gap: 6px; justify-content: space-between; margin: 8px 0 4px; }
+  #week .d { flex: 1; text-align: center; font-size: 13px; }
+  #week .bar { height: 60px; background: #eef4fa; border-radius: 8px; position: relative; overflow: hidden; margin-bottom: 3px; }
+  #week .bar div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--blue); }
+  #week .bar.ok div { background: var(--green); }
+  #credits { font-size: 11px; color: #667; line-height: 1.4; max-height: 160px; overflow: auto; margin-top: 6px; }
+  #credits a { color: #667; }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  #toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%) translateY(30px); opacity: 0; background: var(--ink); color: #fff; padding: 10px 18px;
+    border-radius: 18px; font-size: 16px; font-weight: 600; z-index: 25; transition: all .35s; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-height: 760px) { #track { height: 60px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="title">Becher-Zug 🚂</div>
+    <button class="iconBtn" id="btnSettings" aria-label="Einstellungen">⚙️</button>
+  </header>
+
+  <div id="todayBox">
+    <div id="track"><div id="trackLine"></div><div id="loco"><span>🚂</span></div></div>
+    <div id="todayText"></div>
+  </div>
+
+  <div id="scene">
+    <div id="bubbleText"></div>
+    <div id="hint">Tippe auf das Glas, wenn du getrunken hast 💧</div>
+  </div>
+
+  <footer>
+    <div id="nextCard">
+      <div class="mini tcard" id="nextMini"></div>
+      <div id="nextText"></div>
+    </div>
+    <button id="btnGallery"><span class="big">🃏</span><span id="galleryCount">0/20</span><span class="badge" id="newBadge">NEU</span></button>
+  </footer>
+</div>
+
+<!-- Gallery -->
+<div class="overlay" id="galleryOv">
+  <div class="sheet">
+    <button class="iconBtn close" data-close>✖️</button>
+    <h2>Meine Zug-Karten</h2>
+    <div id="galleryTop">
+      <button class="seg on" data-sort="num">Nach Nummer</button>
+      <button class="seg" data-sort="speed">Schnellste zuerst</button>
+    </div>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<!-- Card detail -->
+<div class="overlay" id="detailOv">
+  <div class="sheet">
+    <button class="iconBtn close" data-close>✖️</button>
+    <div id="detailPic"><img id="detailImg" alt=""><button class="iconBtn" id="speak" aria-label="Vorlesen">🔊</button></div>
+    <div id="detailBody">
+      <p id="detailName"></p>
+      <div id="detailMeta"></div>
+      <div class="speedRow"><span>Höchstgeschwindigkeit</span></div>
+      <div class="speedRow"><span class="speedVal" id="detailSpeed"></span><span>km/h</span></div>
+      <div class="speedBar"><div id="detailBar"></div></div>
+      <div class="speedScale"><span>🐢</span><span>🚲</span><span>🚗</span><span>🏎️</span><span>✈️</span></div>
+      <div id="detailFact"></div>
+      <div id="detailCredit"></div>
+    </div>
+  </div>
+</div>
+
+<!-- New card -->
+<div class="overlay" id="newCardOv">
+  <div class="sheet">
+    <h2>Neue Karte! 🎉</h2>
+    <div class="flipWrap"><div class="flipper" id="flipper"><div class="back">🚂</div><div class="face front" id="newCardFront"></div></div></div>
+    <button class="bigBtn" data-close>Super!</button>
+  </div>
+</div>
+
+<!-- Daily goal -->
+<div class="overlay" id="goalOv">
+  <div class="sheet">
+    <div class="stars">⭐🚂⭐</div>
+    <h2>Tagesziel geschafft!</h2>
+    <div class="goalText" id="goalText"></div>
+    <button class="bigBtn" data-close>Juhu!</button>
+  </div>
+</div>
+
+<!-- Settings (for parents) -->
+<div class="overlay" id="settingsOv">
+  <div class="sheet">
+    <button class="iconBtn close" data-close>✖️</button>
+    <h2>Einstellungen</h2>
+    <div><b>Letzte 7 Tage</b></div>
+    <div id="week"></div>
+    <div class="row"><span>Becher insgesamt</span><b id="setTotal">0</b></div>
+    <div class="row"><span>Tagesziel</span><span><button class="smallBtn" id="goalMinus">−</button> <b id="setGoal">7</b> <button class="smallBtn" id="goalPlus">+</button></span></div>
+    <div class="row"><span>Ton</span><button class="smallBtn" id="soundToggle">An</button></div>
+    <div class="row"><span>Aus Versehen getippt?</span><button class="smallBtn" id="undoBtn">Letzten Becher zurücknehmen</button></div>
+    <div class="row"><span>Alles auf Anfang</span><button class="smallBtn danger" id="resetBtn">Zurücksetzen</button></div>
+    <details style="margin-top:10px"><summary>Bildnachweise (Wikimedia Commons)</summary><div id="credits"></div></details>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* =====================================================================
+   TRAIN DATA  (images: images/<id>.jpg, credits: images/credits.json)
+   Order = order in which the cards are collected.
+   ===================================================================== */
+const TRAINS = [
+  { id: 'ice4',                 name: 'ICE 4',                 speed: 250, country: '🇩🇪 Deutschland', year: 2017, fact: 'Der längste ICE: bis zu 374 Meter lang – so lang wie drei Fußballfelder!' },
+  { id: 'schwebebahn',          name: 'Wuppertaler Schwebebahn', speed: 60, country: '🇩🇪 Deutschland', year: 1901, fact: 'Sie hängt oben an einer Schiene und schwebt über einem Fluss.' },
+  { id: 'big_boy',              name: 'Big Boy',               speed: 130, country: '🇺🇸 USA',         year: 1941, fact: 'Eine der größten Dampfloks der Welt – so schwer wie 100 Elefanten!' },
+  { id: 'ice3',                 name: 'ICE 3',                 speed: 330, country: '🇩🇪 Deutschland', year: 2000, fact: 'Der schnellste Zug in Deutschland. Vorne kann man dem Lokführer über die Schulter schauen.' },
+  { id: 'sbahn423',             name: 'S-Bahn (Baureihe 423)', speed: 140, country: '🇩🇪 Deutschland', year: 1999, fact: 'Fährt jeden Tag viele Menschen in München, Stuttgart, Frankfurt und Köln.' },
+  { id: 'flying_scotsman',      name: 'Flying Scotsman',       speed: 160, country: '🇬🇧 England',     year: 1923, fact: 'Die erste Dampflok, die offiziell 160 km/h schnell gefahren ist.' },
+  { id: 'vectron',              name: 'Vectron',               speed: 200, country: '🇩🇪 Deutschland', year: 2010, fact: 'Eine starke E-Lok. Sie zieht schwere Güterzüge durch ganz Europa.' },
+  { id: 'shinkansen_e5',        name: 'Shinkansen E5',         speed: 320, country: '🇯🇵 Japan',       year: 2011, fact: 'Hat eine super lange Nase – 15 Meter! Sein Name „Hayabusa“ heißt Wanderfalke.' },
+  { id: 'brocken',              name: 'Brockenbahn',           speed: 50,  country: '🇩🇪 Deutschland', year: 1898, fact: 'Eine Dampflok, die bis auf den Gipfel des Brockens im Harz schnauft.', pos: '50% 80%' },
+  { id: 'tgv',                  name: 'TGV Duplex',            speed: 320, country: '🇫🇷 Frankreich',  year: 1996, fact: 'Ein Schnellzug mit zwei Stockwerken – oben hat man die beste Aussicht.' },
+  { id: 'class218',             name: 'Diesellok 218',         speed: 140, country: '🇩🇪 Deutschland', year: 1968, fact: 'Eine kräftige Diesellok. Sie brummt laut, wenn sie losfährt!' },
+  { id: 'mallard',              name: 'Mallard',               speed: 203, country: '🇬🇧 England',     year: 1938, fact: 'Weltrekord! Die schnellste Dampflok, die es je gab.' },
+  { id: 'ice1',                 name: 'ICE 1',                 speed: 280, country: '🇩🇪 Deutschland', year: 1991, fact: 'Der allererste ICE – der Opa aller ICE-Züge.' },
+  { id: 'flirt',                name: 'Stadler FLIRT',         speed: 160, country: '🇨🇭 Schweiz',     year: 2004, fact: 'Ein Regionalzug, der in über 20 Ländern unterwegs ist.' },
+  { id: 'fliegender_hamburger', name: 'Fliegender Hamburger',  speed: 160, country: '🇩🇪 Deutschland', year: 1932, fact: 'Fuhr schon vor fast 100 Jahren superschnell von Berlin nach Hamburg.' },
+  { id: 'eurostar',             name: 'Eurostar e320',         speed: 320, country: '🇬🇧 England / 🇫🇷 Frankreich', year: 2015, fact: 'Fährt in einem Tunnel unter dem Meer von London nach Paris.', pos: '25% 60%' },
+  { id: 'railjet',              name: 'Railjet',               speed: 230, country: '🇦🇹 Österreich',  year: 2008, fact: 'Der schnelle rote Zug aus Österreich fährt auch bis nach München.', pos: '75% 70%' },
+  { id: 'fuxing',               name: 'Fuxing CR400AF',        speed: 350, country: '🇨🇳 China',       year: 2017, fact: 'Fährt in China jeden Tag 350 km/h – einer der schnellsten Züge im Alltag.' },
+  { id: 'n700',                 name: 'Shinkansen N700',       speed: 300, country: '🇯🇵 Japan',       year: 2007, fact: 'Legt sich in die Kurve wie ein Fahrradfahrer.' },
+  { id: 'shanghai_maglev',      name: 'Transrapid Shanghai',   speed: 431, country: '🇨🇳 China',       year: 2004, fact: 'Schwebt mit Magneten über der Schiene – ganz ohne Räder! Der Schnellste von allen.', pos: '60% 80%' },
+];
+const CUPS_PER_CARD = 3;
+const MAX_SPEED = 450;
+let CREDITS = {};
+fetch('images/credits.json').then(r => r.json()).then(c => { CREDITS = c; renderCredits(); }).catch(() => {});
+const imgSrc = t => 'images/' + (CREDITS[t.id]?.file || t.id + '.jpg');
+
+/* =====================================================================
+   STATE (localStorage)
+   ===================================================================== */
+const KEY = 'becherzug.v1';
+const pad = n => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+let S = (() => {
+  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+})() || { total: 0, history: {}, goal: 7, seen: 0, sound: true };
+S.history ||= {}; S.goal ||= 7; S.seen ??= 0; S.sound ??= true;
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const today = () => S.history[dayKey()] || 0;
+const cardsOwned = () => Math.min(TRAINS.length, Math.floor(S.total / CUPS_PER_CARD));
+const partial = () => cardsOwned() >= TRAINS.length ? 0 : S.total % CUPS_PER_CARD;
+
+/* =====================================================================
+   SOUND (WebAudio, synthesized – no files needed)
+   ===================================================================== */
+let AC = null, master = null, noiseBuf = null;
+function audio() {
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return S.sound;
+}
+function tone(type, f0, f1, t, dur, vol, dest = master) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(t, dur, vol, fFrom, fTo, q = 1.5) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+  f.frequency.setValueAtTime(fFrom, t); f.frequency.exponentialRampToValueAtTime(fTo, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.1); g.gain.setValueAtTime(vol, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
+}
+const SFX = {
+  gulp(dur) { // "gluck gluck gluck"
+    if (!audio()) return; const t0 = AC.currentTime;
+    const n = Math.round(dur / 0.26);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * 0.26 + Math.random() * 0.04, f = 260 + Math.random() * 90;
+      tone('sine', f, f * 0.45, t, 0.13, 0.55);
+      tone('sine', f * 2.1, f * 0.9, t + 0.02, 0.07, 0.12);
+    }
+    noise(t0, dur, 0.05, 500, 300, 2);
+  },
+  pour(dur) { // water filling the glass: rising pitch
+    if (!audio()) return; const t = AC.currentTime;
+    noise(t, dur, 0.22, 350, 1800, 3);
+    noise(t, dur, 0.08, 2500, 4000, 1);
+  },
+  pop() { if (!audio()) return; const t = AC.currentTime; tone('sine', 500, 1000, t, 0.12, 0.4); tone('sine', 750, 1500, t + 0.09, 0.14, 0.3); },
+  fanfare() {
+    if (!audio()) return; const t = AC.currentTime;
+    [523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, f, t + i * 0.13, 0.25, 0.35); tone('square', f, f, t + i * 0.13, 0.18, 0.05); });
+    [784, 1047].forEach(f => tone('triangle', f, f, t + 0.55, 0.7, 0.3));
+  },
+  whistle() { // "tuuut tuut"
+    if (!audio()) return; const t = AC.currentTime;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.connect(master);
+    [[0, 0.9], [1.05, 0.45]].forEach(([s, d]) => [587, 698, 880].forEach(f => tone('sawtooth', f, f * 0.99, t + s, d, 0.07, lp)));
+    noise(t, 0.9, 0.05, 3000, 2500, 0.8);
+  },
+  tap() { if (!audio()) return; tone('sine', 900, 700, AC.currentTime, 0.05, 0.15); },
+};
+
+/* =====================================================================
+   THREE.JS SCENE: glass of water + toy train on a round track
+   ===================================================================== */
+const sceneEl = document.getElementById('scene');
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 2 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+sceneEl.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xdff3ff, 0x6a8f4e, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+sun.position.set(4, 9, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
+scene.add(sun);
+
+// ground: a round grassy island
+const ground = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.55, 0.3, 64), new THREE.MeshStandardMaterial({ color: 0x7ccf5d, roughness: 0.9 }));
+ground.position.y = -0.15; ground.receiveShadow = true; scene.add(ground);
+const dirt = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 3.3, 0.4, 64), new THREE.MeshStandardMaterial({ color: 0x9b6b43, roughness: 1 }));
+dirt.position.y = -0.5; scene.add(dirt);
+
+// little flowers & bushes
+const flowerCols = [0xff6b8b, 0xffd23f, 0xffffff, 0xb07cff];
+for (let i = 0; i < 26; i++) {
+  const a = Math.random() * Math.PI * 2, r = (i % 2 ? 1.45 + Math.random() * 0.45 : 2.95 + Math.random() * 0.3);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: flowerCols[i % 4] }));
+  fl.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r); scene.add(fl);
+}
+for (let i = 0; i < 5; i++) {
+  const a = i / 5 * Math.PI * 2 + 0.6;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.22 + Math.random() * 0.1, 12, 10), new THREE.MeshStandardMaterial({ color: 0x4fa83d, roughness: 1 }));
+  b.position.set(Math.cos(a) * 3.05, 0.12, Math.sin(a) * 3.05); b.castShadow = true; scene.add(b);
+}
+
+// track
+const TRACK_R = 2.35;
+const railMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.7, roughness: 0.35 });
+for (const r of [TRACK_R - 0.13, TRACK_R + 0.13]) {
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 120), railMat);
+  rail.rotation.x = Math.PI / 2; rail.position.y = 0.07; scene.add(rail);
+}
+const SLEEPERS = 56;
+const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.05, 0.1), new THREE.MeshStandardMaterial({ color: 0x7a5232, roughness: 1 }), SLEEPERS);
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+for (let i = 0; i < SLEEPERS; i++) {
+  const a = i / SLEEPERS * Math.PI * 2;
+  q.setFromAxisAngle(up, -a);
+  m4.compose(new THREE.Vector3(Math.cos(a) * TRACK_R, 0.03, Math.sin(a) * TRACK_R), q, new THREE.Vector3(1, 1, 1));
+  sleepers.setMatrixAt(i, m4);
+}
+sleepers.receiveShadow = true; scene.add(sleepers);
+
+// glass
+const CUP_H = 2.3, CUP_RB = 0.72, CUP_RT = 0.98, WALL = 0.06, BASE = 0.12;
+const cup = new THREE.Group(); scene.add(cup);
+const glassProfile = [
+  new THREE.Vector2(0, 0), new THREE.Vector2(CUP_RB - 0.03, 0), new THREE.Vector2(CUP_RB, 0.03),
+  new THREE.Vector2(CUP_RT, CUP_H), new THREE.Vector2(CUP_RT - 0.015, CUP_H + 0.02), new THREE.Vector2(CUP_RT - WALL, CUP_H),
+  new THREE.Vector2(CUP_RB - WALL, BASE), new THREE.Vector2(0, BASE),
+];
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+  side: THREE.DoubleSide, depthWrite: false, specularIntensity: 1,
+});
+const glass = new THREE.Mesh(new THREE.LatheGeometry(glassProfile, 64), glassMat);
+glass.renderOrder = 3; glass.castShadow = true; cup.add(glass);
+// a fake highlight stripe on the glass
+const shine = new THREE.Mesh(new THREE.PlaneGeometry(0.09, CUP_H * 0.75), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }));
+shine.position.set(-0.52, CUP_H * 0.52, 0.72); shine.rotation.set(0, -0.6, 0.1); shine.renderOrder = 4; cup.add(shine);
+
+const innerR = y => CUP_RB - WALL + (CUP_RT - CUP_RB) * (y / CUP_H) - 0.012;
+const WATER_MAX = CUP_H - BASE - 0.28;
+const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x2294ff, transparent: true, opacity: 0.85, roughness: 0.08, clearcoat: 1, depthWrite: false, emissive: 0x0b52a3, emissiveIntensity: 0.35 });
+const surfMat = new THREE.MeshPhysicalMaterial({ color: 0x8cd2ff, transparent: true, opacity: 0.94, roughness: 0.05, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+const water = new THREE.Mesh(new THREE.BufferGeometry(), waterMat); water.renderOrder = 1; cup.add(water);
+const surf = new THREE.Mesh(new THREE.CircleGeometry(1, 48), surfMat); surf.rotation.x = -Math.PI / 2; surf.renderOrder = 2; cup.add(surf);
+let waterLevel = 1;
+function setWater(level) {
+  waterLevel = level;
+  const h = Math.max(0.0001, level * WATER_MAX);
+  water.visible = surf.visible = level > 0.004;
+  water.geometry.dispose();
+  water.geometry = new THREE.CylinderGeometry(innerR(BASE + h), innerR(BASE), h, 48, 1, true);
+  water.position.y = BASE + h / 2;
+  surf.position.y = BASE + h; surf.scale.setScalar(innerR(BASE + h));
+}
+setWater(1);
+
+// bubbles inside the water
+const bubbles = [];
+const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false });
+for (let i = 0; i < 18; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.03, 8, 6), bubbleMat);
+  b.renderOrder = 2; b.visible = false; cup.add(b);
+  bubbles.push({ m: b, y: 0, a: 0, r: 0, v: 0 });
+}
+let bubbleBoost = 0;
+function updateBubbles(dt) {
+  const top = BASE + waterLevel * WATER_MAX;
+  for (const b of bubbles) {
+    if (!b.m.visible) {
+      if (waterLevel > 0.05 && Math.random() < dt * (0.25 + bubbleBoost * 8)) {
+        b.y = BASE + 0.05; b.a = Math.random() * Math.PI * 2; b.r = Math.random() * 0.5; b.v = 0.4 + Math.random() * 0.5; b.m.visible = true;
+      } else continue;
+    }
+    b.y += b.v * dt; b.a += dt * 0.8;
+    const rr = b.r * innerR(b.y);
+    b.m.position.set(Math.cos(b.a) * rr, b.y, Math.sin(b.a) * rr);
+    if (b.y > top - 0.03) b.m.visible = false;
+  }
+}
+
+// invisible, generous hitbox around the glass
+const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.2, CUP_H + 0.8, 16), new THREE.MeshBasicMaterial({ visible: false }));
+hitbox.position.y = CUP_H / 2; cup.add(hitbox);
+
+// toy train
+function wheel(x, z, r = 0.09) {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.5 }));
+  w.rotation.x = Math.PI / 2; w.position.set(x, r, z); return w;
+}
+function box(w, h, d, color, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.55 }));
+  m.position.set(x, y, z); m.castShadow = true; return m;
+}
+function makeLoco() {
+  const g = new THREE.Group();
+  g.add(box(0.72, 0.08, 0.34, 0x333333, 0, 0.16, 0));
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.44, 20), new THREE.MeshStandardMaterial({ color: 0xe8453c, roughness: 0.45 }));
+  boiler.rotation.z = Math.PI / 2; boiler.position.set(0.1, 0.34, 0); boiler.castShadow = true; g.add(boiler);
+  g.add(box(0.26, 0.34, 0.34, 0x2f8fe8, -0.22, 0.37, 0));
+  g.add(box(0.32, 0.05, 0.4, 0xffd23f, -0.22, 0.56, 0));
+  const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.18, 12), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+  chim.position.set(0.24, 0.55, 0); g.add(chim);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffd23f, emissiveIntensity: 0.6 }));
+  nose.position.set(0.33, 0.34, 0); g.add(nose);
+  for (const x of [0.2, -0.05, -0.25]) for (const z of [0.17, -0.17]) g.add(wheel(x, z, x === -0.25 ? 0.11 : 0.085));
+  g.userData.chimney = new THREE.Vector3(0.24, 0.66, 0);
+  return g;
+}
+function makeWagon(color, load) {
+  const g = new THREE.Group();
+  g.add(box(0.56, 0.06, 0.32, 0x333333, 0, 0.15, 0));
+  g.add(box(0.5, 0.2, 0.3, color, 0, 0.28, 0));
+  if (load === 'water') { // a tiny water drop as cargo
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x5ab8ff, roughness: 0.1, clearcoat: 1 }));
+    d.scale.set(1, 1.15, 1); d.position.set(0, 0.48, 0); d.castShadow = true; g.add(d);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.14, 16), d.material); tip.position.set(0, 0.64, 0); g.add(tip);
+  } else {
+    for (const x of [-0.13, 0.13]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.26, 14), new THREE.MeshStandardMaterial({ color: 0xffffff })); c.rotation.x = Math.PI / 2; c.position.set(x, 0.48, 0); c.castShadow = true; g.add(c); }
+  }
+  for (const x of [0.17, -0.17]) for (const z of [0.17, -0.17]) g.add(wheel(x, z));
+  return g;
+}
+const trainCars = [makeLoco(), makeWagon(0xffd23f, 'water'), makeWagon(0x4cc46a, 'barrels'), makeWagon(0xb07cff, 'water')];
+trainCars.forEach(c => scene.add(c));
+const CAR_GAP = [0, 0.33, 0.6, 0.87]; // angular offsets (radians)
+let trainAngle = 0.9, trainSpeed = 0.28, trainTarget = 0.28;
+
+// steam puffs
+const puffs = [];
+const puffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, roughness: 1 });
+for (let i = 0; i < 16; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), puffMat.clone()); p.visible = false; scene.add(p); puffs.push({ m: p, life: 0 }); }
+let puffTimer = 0;
+function emitPuff() {
+  const p = puffs.find(p => !p.m.visible); if (!p) return;
+  const loco = trainCars[0];
+  p.m.position.copy(loco.userData.chimney).applyMatrix4(loco.matrixWorld);
+  p.m.visible = true; p.life = 0; p.m.scale.setScalar(0.6);
+}
+
+function placeTrain() {
+  trainCars.forEach((car, i) => {
+    const a = trainAngle - CAR_GAP[i];
+    car.position.set(Math.cos(a) * TRACK_R, 0.07, Math.sin(a) * TRACK_R);
+    car.rotation.y = -a - Math.PI / 2; // tangent (counter-clockwise seen from top → travels with increasing angle)
+    car.position.y = 0.07 + Math.abs(Math.sin(performance.now() / 90 + i)) * 0.008 * trainSpeed;
+  });
+}
+
+// fit camera to aspect ratio (portrait phones need more distance)
+function resize() {
+  const w = sceneEl.clientWidth, h = sceneEl.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const dist = Math.max(3.8 / Math.tan(hfov / 2), 2.45 / Math.tan(vfov / 2));
+  const el = THREE.MathUtils.degToRad(24);
+  camera.position.set(0, 0.95 + Math.sin(el) * dist, Math.cos(el) * dist);
+  camera.lookAt(0, 0.95, 0);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(sceneEl); resize();
+
+/* =====================================================================
+   DRINK ANIMATION
+   ===================================================================== */
+const DRINK_T = 2.0, PAUSE_T = 0.5, REFILL_T = 1.4;
+let anim = null; // { phase, t }
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+let wobble = 0, idleTime = 0;
+
+function drink() {
+  if (anim) return;
+  audio();
+  anim = { phase: 'drink', t: 0 };
+  SFX.gulp(DRINK_T);
+  trainTarget = 1.6; bubbleBoost = 1;
+  navigator.vibrate?.(30);
+  hideHint();
+}
+function onDrinkDone() {
+  const prevCards = cardsOwned();
+  S.total++;
+  S.history[dayKey()] = today() + 1;
+  save();
+  const t = today();
+  showBubble(t === S.goal ? 'Geschafft! ⭐' : ['Prost! 💧', 'Lecker! 💦', 'Super! 👍', 'Toll! 🚂', 'Weiter so! 💪'][S.total % 5]);
+  updateUI(true);
+  const events = [];
+  if (cardsOwned() > prevCards) events.push(() => showNewCard(cardsOwned() - 1));
+  else if (partial() > 0 && cardsOwned() < TRAINS.length) { SFX.pop(); toast(partial() === 1 ? 'Ein Stück der nächsten Karte! 🧩' : 'Noch ein Becher, dann gehört die Karte dir! 🧩'); pulse(document.getElementById('nextCard')); }
+  if (t === S.goal) events.push(showGoal);
+  queue(events);
+}
+
+/* =====================================================================
+   RENDER LOOP
+   ===================================================================== */
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+  idleTime += dt;
+  if (anim) {
+    anim.t += dt;
+    if (anim.phase === 'drink') {
+      const k = Math.min(1, anim.t / DRINK_T);
+      setWater(1 - ease(k));
+      cup.rotation.z = Math.sin(k * Math.PI) * 0.12; cup.rotation.x = Math.sin(k * Math.PI) * 0.1;
+      wobble = 1;
+      if (k >= 1) { anim = { phase: 'pause', t: 0 }; onDrinkDone(); }
+    } else if (anim.phase === 'pause') {
+      cup.rotation.z *= 0.85; cup.rotation.x *= 0.85;
+      if (anim.t >= PAUSE_T) { anim = { phase: 'refill', t: 0 }; SFX.pour(REFILL_T); bubbleBoost = 1.5; }
+    } else if (anim.phase === 'refill') {
+      const k = Math.min(1, anim.t / REFILL_T);
+      setWater(ease(k)); wobble = 1;
+      if (k >= 1) { anim = null; trainTarget = 0.28; idleTime = 0; }
+    }
+  } else {
+    cup.rotation.z *= 0.9; cup.rotation.x *= 0.9;
+    // gentle "tap me" hop when idle for a while
+    const hop = idleTime > 6 ? Math.max(0, Math.sin((idleTime - 6) * 5)) * (Math.sin((idleTime - 6) * 0.9) > 0.6 ? 0.08 : 0) : 0;
+    cup.position.y = hop;
+  }
+  // surface wobble
+  wobble *= 0.97;
+  surf.rotation.set(-Math.PI / 2 + Math.sin(time * 7) * 0.05 * wobble, 0, Math.cos(time * 6) * 0.05 * wobble);
+  bubbleBoost *= Math.pow(0.4, dt);
+  updateBubbles(dt);
+
+  // train
+  trainSpeed += (trainTarget - trainSpeed) * Math.min(1, dt * 1.5);
+  trainAngle += trainSpeed * dt;
+  placeTrain();
+  for (const c of trainCars) c.updateMatrixWorld();
+  puffTimer -= dt * (0.6 + trainSpeed * 1.6);
+  if (puffTimer <= 0) { emitPuff(); puffTimer = 0.35; }
+  for (const p of puffs) {
+    if (!p.m.visible) continue;
+    p.life += dt; p.m.position.y += dt * 0.5; p.m.scale.setScalar(0.6 + p.life * 1.4);
+    p.m.material.opacity = Math.max(0, 0.8 - p.life * 0.75);
+    if (p.life > 1.05) p.m.visible = false;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// tap on the glass
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(hitbox).length) drink();
+});
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const track = $('track');
+function buildTrack() {
+  track.querySelectorAll('.station').forEach(s => s.remove());
+  for (let i = 1; i <= S.goal; i++) {
+    const s = document.createElement('div');
+    s.className = 'station' + (i === S.goal ? ' goal' : '');
+    s.style.left = (i / S.goal * 92 + 4) + '%';
+    track.appendChild(s);
+  }
+}
+function updateUI(animate) {
+  const t = today();
+  track.querySelectorAll('.station').forEach((s, i) => {
+    const done = i < t; s.classList.toggle('done', done);
+    s.textContent = i === S.goal - 1 ? (done ? '⭐' : '🏁') : (done ? '💧' : '');
+  });
+  const pos = Math.min(t, S.goal);
+  $('loco').style.left = (pos === 0 ? 2 : pos / S.goal * 92 + 4) + '%';
+  $('todayText').innerHTML = t >= S.goal
+    ? `<b>${t}</b> Becher heute – Ziel geschafft! ⭐`
+    : `<b>${t}</b> von ${S.goal} Bechern heute`;
+
+  const owned = cardsOwned();
+  $('galleryCount').textContent = `${owned}/${TRAINS.length}`;
+  $('newBadge').style.display = owned > S.seen ? 'block' : 'none';
+
+  const mini = $('nextMini');
+  if (owned >= TRAINS.length) {
+    mini.style.display = 'none';
+    $('nextText').innerHTML = '🏆 <b>Alle Karten gesammelt!</b><br>Du bist ein echter Zug-Profi!';
+  } else {
+    mini.style.display = '';
+    renderCard(mini, owned, partial(), animate);
+    const left = CUPS_PER_CARD - partial();
+    $('nextText').innerHTML = `Nächste Karte:<br>noch <b>${left} ${left === 1 ? 'Becher' : 'Becher'}</b> 🥤`;
+  }
+}
+
+// deterministic tile order per card so the same pieces stay revealed
+function tileOrder(idx) {
+  let s = (idx + 1) * 2654435761 >>> 0;
+  const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/** state: 'owned' | number of revealed thirds (0..2) for the card in progress | 'locked' */
+function renderCard(el, idx, revealed, animate = false) {
+  const t = TRAINS[idx];
+  const owned = idx < cardsOwned();
+  const inProgress = !owned && idx === cardsOwned() && revealed > 0;
+  el.className = el.className.replace(/\b(locked|isnew)\b/g, '').trim();
+  if (!owned && !inProgress) {
+    el.classList.add('locked');
+    el.innerHTML = `<div class="pic">🔒<span class="num">#${idx + 1}</span></div><div class="info"><div class="name">???</div><div class="spd">? km/h</div></div>`;
+    return;
+  }
+  if (owned && idx >= S.seen) el.classList.add('isnew');
+  const order = tileOrder(idx);
+  const openTiles = owned ? 9 : revealed * 3;
+  const prevOpen = animate && !owned ? (revealed - 1) * 3 : openTiles;
+  let tiles = '';
+  if (!owned) {
+    const open = new Set(order.slice(0, prevOpen));
+    tiles = '<div class="tiles">' + Array.from({ length: 9 }, (_, i) => `<div class="tile${open.has(i) ? ' open' : ''}" data-i="${i}">?</div>`).join('') + '</div>';
+  }
+  el.innerHTML = `<div class="pic"><img src="${imgSrc(t)}" alt="" draggable="false" style="object-position:${t.pos || '50% 50%'}">${tiles}<span class="num">#${idx + 1}</span></div>
+    <div class="info"><div class="name">${owned ? t.name : '???'}</div><div class="spd">${owned ? t.speed + ' km/h' : '? km/h'}</div></div>`;
+  if (!owned && prevOpen !== openTiles) {
+    const toOpen = order.slice(prevOpen, openTiles);
+    toOpen.forEach((ti, k) => setTimeout(() => el.querySelector(`.tile[data-i="${ti}"]`)?.classList.add('open'), 250 + k * 280));
+  }
+}
+
+/* gallery */
+let sortMode = 'num';
+function renderGallery() {
+  const grid = $('grid'); grid.innerHTML = '';
+  let idxs = TRAINS.map((_, i) => i);
+  if (sortMode === 'speed') {
+    const owned = cardsOwned();
+    idxs.sort((a, b) => (b < owned) - (a < owned) || (a < owned ? TRAINS[b].speed - TRAINS[a].speed : a - b));
+  }
+  for (const i of idxs) {
+    const c = document.createElement('div'); c.className = 'tcard';
+    renderCard(c, i, i === cardsOwned() ? partial() : 0);
+    if (i < cardsOwned()) c.onclick = () => { SFX.tap(); showDetail(i); };
+    grid.appendChild(c);
+  }
+}
+document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
+  sortMode = b.dataset.sort; document.querySelectorAll('[data-sort]').forEach(x => x.classList.toggle('on', x === b)); renderGallery();
+});
+$('btnGallery').onclick = () => {
+  audio(); SFX.tap();
+  renderGallery(); open('galleryOv');
+  // mark as seen after the "NEU" labels were shown once
+  S.seen = cardsOwned(); save(); updateUI();
+};
+
+/* detail */
+let detailIdx = 0;
+function showDetail(i) {
+  detailIdx = i;
+  const t = TRAINS[i], c = CREDITS[t.id];
+  $('detailImg').src = imgSrc(t); $('detailImg').style.objectPosition = t.pos || '50% 50%';
+  $('detailName').textContent = `#${i + 1} ${t.name}`;
+  $('detailMeta').textContent = `${t.country} · gebaut ab ${t.year}`;
+  $('detailSpeed').textContent = t.speed;
+  $('detailFact').textContent = t.fact;
+  $('detailBar').style.width = '0';
+  setTimeout(() => $('detailBar').style.width = Math.min(100, t.speed / MAX_SPEED * 100) + '%', 80);
+  $('detailCredit').innerHTML = c ? `Foto: ${esc(c.artist || 'unbekannt')} · ${c.licenseUrl ? `<a href="${c.licenseUrl}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)} · <a href="${c.source}" target="_blank" rel="noopener">Wikimedia Commons</a>` : '';
+  open('detailOv');
+}
+$('speak').onclick = () => {
+  const t = TRAINS[detailIdx];
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${t.name}. Höchstgeschwindigkeit: ${t.speed} Kilometer pro Stunde. ${t.fact.replace(/km\/h/g, 'Kilometer pro Stunde')}`);
+  u.lang = 'de-DE'; u.rate = 0.95; speechSynthesis.speak(u);
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* new card */
+function showNewCard(idx) {
+  const front = $('newCardFront'); front.className = 'face front tcard';
+  renderCard(front, idx, 0);
+  front.classList.remove('isnew');
+  const f = $('flipper'); f.classList.remove('flipped');
+  open('newCardOv');
+  SFX.fanfare();
+  setTimeout(() => { f.classList.add('flipped'); confetti(); }, 600);
+}
+$('newCardFront').onclick = () => {};
+
+/* daily goal */
+function showGoal() {
+  $('goalText').innerHTML = `Du hast heute schon <b>${S.goal} Becher</b> Wasser getrunken.<br>Der Zug ist im Ziel! 🏁`;
+  open('goalOv'); SFX.whistle(); confetti();
+}
+
+/* settings */
+function renderSettings() {
+  $('setTotal').textContent = S.total;
+  $('setGoal').textContent = S.goal;
+  $('soundToggle').textContent = S.sound ? 'An 🔊' : 'Aus 🔇';
+  const wk = $('week'); wk.innerHTML = '';
+  const names = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const maxC = Math.max(S.goal, ...Object.values(S.history));
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const n = S.history[dayKey(d)] || 0;
+    wk.insertAdjacentHTML('beforeend', `<div class="d"><div class="bar${n >= S.goal ? ' ok' : ''}"><div style="height:${n / maxC * 100}%"></div></div>${names[d.getDay()]}<br><b>${n}</b>${n >= S.goal ? '⭐' : ''}</div>`);
+  }
+}
+function renderCredits() {
+  $('credits').innerHTML = TRAINS.map((t, i) => {
+    const c = CREDITS[t.id]; if (!c) return '';
+    return `#${i + 1} ${esc(t.name)}: ${esc(c.artist || 'unbekannt')}, ${esc(c.license)} – <a href="${c.source}" target="_blank" rel="noopener">Quelle</a>`;
+  }).join('<br>');
+}
+$('btnSettings').onclick = () => { audio(); renderSettings(); open('settingsOv'); };
+$('goalMinus').onclick = () => { S.goal = Math.max(1, S.goal - 1); save(); buildTrack(); updateUI(); renderSettings(); };
+$('goalPlus').onclick = () => { S.goal = Math.min(15, S.goal + 1); save(); buildTrack(); updateUI(); renderSettings(); };
+$('soundToggle').onclick = () => { S.sound = !S.sound; save(); renderSettings(); };
+$('undoBtn').onclick = () => {
+  if (today() <= 0) { toast('Heute gibt es noch keinen Becher.'); return; }
+  if (!confirm('Den letzten Becher von heute zurücknehmen?')) return;
+  S.total = Math.max(0, S.total - 1); S.history[dayKey()] = today() - 1; S.seen = Math.min(S.seen, cardsOwned());
+  save(); updateUI(); renderSettings(); toast('Becher zurückgenommen.');
+};
+$('resetBtn').onclick = () => {
+  if (!confirm('Wirklich ALLES löschen? Alle Becher und Karten sind dann weg.')) return;
+  if (!confirm('Ganz sicher?')) return;
+  S = { total: 0, history: {}, goal: S.goal, seen: 0, sound: S.sound }; save(); updateUI(); renderSettings();
+};
+
+/* overlays / modal queue */
+function open(id) { $(id).classList.add('open'); }
+let onClose = null;
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('[data-close]')) {
+      ov.classList.remove('open');
+      if (ov.id === 'galleryOv') updateUI();
+      if (ov.id === 'detailOv') speechSynthesis?.cancel?.();
+      if (onClose && !document.querySelector('.overlay.open')) { const f = onClose; onClose = null; f(); }
+    }
+  });
+});
+function queue(fns) {
+  if (!fns.length) return;
+  const [first, ...rest] = fns;
+  setTimeout(() => { first(); onClose = rest.length ? () => queue(rest) : null; }, 700);
+}
+
+/* small helpers */
+let bubbleTO;
+function showBubble(txt) { const b = $('bubbleText'); b.textContent = txt; b.classList.add('show'); clearTimeout(bubbleTO); bubbleTO = setTimeout(() => b.classList.remove('show'), 1800); }
+let toastTO;
+function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('show'); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove('show'), 2600); }
+function pulse(el) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function hideHint() { $('hint').style.opacity = S.total > 2 ? 0 : 1; }
+
+// confetti
+const cc = $('confetti'), cx = cc.getContext('2d');
+let parts = [], confRunning = false;
+function confetti() {
+  cc.width = innerWidth * devicePixelRatio; cc.height = innerHeight * devicePixelRatio;
+  const cols = ['#e8453c', '#ffd23f', '#4cc46a', '#2f8fe8', '#b07cff', '#ff8fc7'];
+  for (let i = 0; i < 140; i++) parts.push({ x: Math.random() * cc.width, y: -Math.random() * cc.height * 0.5, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4,
+    r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, s: (6 + Math.random() * 8) * devicePixelRatio, c: cols[i % cols.length] });
+  if (!confRunning) { confRunning = true; requestAnimationFrame(confStep); }
+}
+function confStep() {
+  cx.clearRect(0, 0, cc.width, cc.height);
+  parts = parts.filter(p => p.y < cc.height + 20);
+  for (const p of parts) {
+    p.x += p.vx * devicePixelRatio; p.y += p.vy * devicePixelRatio; p.r += p.vr; p.vy += 0.03;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+  }
+  if (parts.length) requestAnimationFrame(confStep); else { confRunning = false; cx.clearRect(0, 0, cc.width, cc.height); }
+}
+
+// day change while the app stays open (e.g. after midnight)
+let lastDay = dayKey();
+function checkDay() { if (dayKey() !== lastDay) { lastDay = dayKey(); updateUI(); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
+setInterval(checkDay, 60000);
+
+buildTrack(); updateUI(); hideHint();
+
+// offline / install support
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

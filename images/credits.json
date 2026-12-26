@@ -1,0 +1,142 @@
+{
+ "ice4": {
+  "file": "ice4.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:D%C3%BCsseldorf_Rath_DB_9003_omleiding_2_(52219697326).jpg",
+  "artist": "Rob Dammers",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "big_boy": {
+  "file": "big_boy.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Union_Pacific_Big_Boy_4000_1941.JPG",
+  "artist": "Association of American Railroads (railroad trade association)/photo by Union Pacific Railroad.",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "ice3": {
+  "file": "ice3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:ICE_3_Oberhaider-Wald-Tunnel.jpg",
+  "artist": "Sebastian Terfloth User:Sese_Ingolstadt",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "schwebebahn": {
+  "file": "schwebebahn.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Schwebebahn_G15.jpg",
+  "artist": "Max Grobecker",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "sbahn423": {
+  "file": "sbahn423.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Westbahnhof_Hochbahnsteig.jpg",
+  "artist": "X-angel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "flying_scotsman": {
+  "file": "flying_scotsman.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:LNER_Class_A3_No._4472_Flying_Scotsman.jpg",
+  "artist": "Unknown photographer",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "vectron": {
+  "file": "vectron.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:J27_441_Vectron_193_844.jpg",
+  "artist": "Falk2",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "shinkansen_e5": {
+  "file": "shinkansen_e5.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Series-E5-U15_Yamabiko-50.jpg",
+  "artist": "MaedaAkihiko",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "brocken": {
+  "file": "brocken.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:HSB_Schmalspurdampflok_99_7238_Brocken.jpg",
+  "artist": "No machine-readable author provided. Dabbelju assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "tgv": {
+  "file": "tgv.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gare_du_Vert_de_Maisons_DSC_1168_(49644441936).jpg",
+  "artist": "Cheng-en Cheng from Taichung City, Taiwan",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "class218": {
+  "file": "class218.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:218_813-4_K%C3%B6ln_Hbf,_2013.jpg",
+  "artist": "Lars Steffens",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "mallard": {
+  "file": "mallard.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Number_4468_Mallard_in_York.jpg",
+  "artist": "PTG Dudva",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "ice1": {
+  "file": "ice1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:DB_ICE1_401_590_(52508715939).jpg",
+  "artist": "Nelso Silva from Porto, Portugal",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "flirt": {
+  "file": "flirt.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Keolis_FLIRT_7407_te_Amersfoort_(38748360521).jpg",
+  "artist": "Roel Hemkes from Amersfoort, Netherlands",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "fliegender_hamburger": {
+  "file": "fliegender_hamburger.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-14151,_%22Fliegender_Hamburger%22,_DRG_778.jpg",
+  "artist": "Unknown authorUnknown author",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+ },
+ "eurostar": {
+  "file": "eurostar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eurostar_sp%C3%A9cial_Alpes-Paris_suite_COVID-19_le_16_mars_2020_en_Savoie.JPG",
+  "artist": "Florian Pépellin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "railjet": {
+  "file": "railjet.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:RJ_596_near_Pfarrwerfen,_13.12.2016.jpg",
+  "artist": "Liberaler Humanist",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "fuxing": {
+  "file": "fuxing.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CR400AF-2031_at_Shoupakou_(20180506093817).jpg",
+  "artist": "N509FZ",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "n700": {
+  "file": "n700.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Series-N700A-F20.jpg",
+  "artist": "MaedaAkihiko",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "shanghai_maglev": {
+  "file": "shanghai_maglev.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_maglev_train_coming_out,_Pudong_International_Airport,_Shanghai.jpg",
+  "artist": "User Alex Needham (own photography) on en.wikipedia",
+  "license": "Public domain",
+  "licenseUrl": ""
+ }
+}
