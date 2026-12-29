@@ -204,7 +204,7 @@
       <div class="mini tcard" id="nextMini"></div>
       <div id="nextText"></div>
     </div>
-    <button id="btnGallery"><span class="big">🃏</span><span id="galleryCount">0/20</span><span class="badge" id="newBadge">NEU</span></button>
+    <button id="btnGallery"><span class="big">🃏</span><span id="galleryCount">0/50</span><span class="badge" id="newBadge">NEU</span></button>
   </footer>
 </div>
 
@@ -340,6 +340,36 @@ const TRAINS = [
   { id: 'fuxing',               name: 'Fuxing CR400AF',        speed: 350, country: '🇨🇳 China',       year: 2017, fact: 'Fährt in China jeden Tag 350 km/h – einer der schnellsten Züge im Alltag.' },
   { id: 'n700',                 name: 'Shinkansen N700',       speed: 300, country: '🇯🇵 Japan',       year: 2007, fact: 'Legt sich in die Kurve wie ein Fahrradfahrer.' },
   { id: 'shanghai_maglev',      name: 'Transrapid Shanghai',   speed: 431, country: '🇨🇳 China',       year: 2004, fact: 'Schwebt mit Magneten über der Schiene – ganz ohne Räder! Der Schnellste von allen.', pos: '60% 80%' },
+  { id: 'doctor_yellow',        name: 'Doctor Yellow',         speed: 270, country: '🇯🇵 Japan',       year: 2001, fact: 'Der knallgelbe Kontroll-Zug prüft die Gleise. Wer ihn sieht, soll Glück haben!' },
+  { id: 'zugspitzbahn',         name: 'Bayerische Zugspitzbahn', speed: 70, country: '🇩🇪 Deutschland', year: 1930, fact: 'Klettert mit Zahnrädern und durch einen langen Tunnel fast bis auf den höchsten Berg Deutschlands!' },
+  { id: 'frecciarossa',         name: 'Frecciarossa 1000',     speed: 300, country: '🇮🇹 Italien',     year: 2015, fact: 'Sein Name bedeutet „Roter Pfeil“. Der feuerrote Schnellzug flitzt quer durch Italien!' },
+  { id: 'br01',                 name: 'Baureihe 01',           speed: 130, country: '🇩🇪 Deutschland', year: 1926, fact: 'Eine berühmte schwarze Dampflok mit knallroten Rädern, die zwei Meter hoch sind – größer als ein Erwachsener!' },
+  { id: 'glacier_express',      name: 'Glacier Express',       speed: 90,  country: '🇨🇭 Schweiz',     year: 1930, fact: 'Der „langsamste Schnellzug der Welt“ fährt über 291 Brücken und hat riesige Fenster bis ins Dach.', pos: '45% 75%' },
+  { id: 'nightjet',             name: 'ÖBB Nightjet',          speed: 230, country: '🇦🇹 Österreich',  year: 2023, fact: 'Ein Hotel auf Schienen! Man steigt abends ins Bett und wacht morgens in einer neuen Stadt auf.' },
+  { id: 'adler',                name: 'Adler',                 speed: 65,  country: '🇩🇪 Deutschland', year: 1835, fact: 'Die allererste Eisenbahn in Deutschland! Sie fuhr schon 1835 zwischen Nürnberg und Fürth.' },
+  { id: 'ave_pato',             name: 'AVE S-102 „Pato“',      speed: 330, country: '🇪🇸 Spanien',     year: 2005, fact: 'Wegen seiner lustigen Nase nennen alle diesen spanischen Schnellzug „Pato“ – das heißt Ente!' },
+  { id: 'krokodil',             name: 'Krokodil (Ce 6/8 II)',  speed: 65,  country: '🇨🇭 Schweiz',     year: 1919, fact: 'Heißt wie ein Krokodil, weil sie vorne und hinten lange flache Schnauzen hat. Zog schwere Züge über die Alpen!' },
+  { id: 'ubahn_berlin',         name: 'Berliner U-Bahn',       speed: 70,  country: '🇩🇪 Deutschland', year: 1902, fact: 'Die sonnengelbe U-Bahn saust tief unter den Straßen von Berlin – und manchmal auch hoch oben auf Brücken!' },
+  { id: 'shinkansen_0',         name: 'Shinkansen 0',          speed: 220, country: '🇯🇵 Japan',       year: 1964, fact: 'Der allererste Hochgeschwindigkeitszug der Welt! Seine runde Nase sieht aus wie bei einem Flugzeug.' },
+  { id: 'br103',                name: 'Baureihe 103',          speed: 200, country: '🇩🇪 Deutschland', year: 1970, fact: 'Die legendäre rot-beige Schnellzug-Lok. Früher war sie der große Star auf deutschen Gleisen!' },
+  { id: 'the_ghan',             name: 'The Ghan',              speed: 115, country: '🇦🇺 Australien',  year: 1929, fact: 'Fährt fast 3.000 Kilometer quer durch die rote Wüste Australiens – manchmal über einen Kilometer lang!' },
+  { id: 'taurus',               name: 'ÖBB Taurus',            speed: 230, country: '🇦🇹 Österreich',  year: 1999, fact: 'Wenn diese rote E-Lok losfährt, singt ihr Motor eine kleine Tonleiter wie ein Klavier!' },
+  { id: 'jacobite',             name: 'Jacobite Dampfzug',     speed: 120, country: '🇬🇧 Schottland',  year: 1934, fact: 'Fährt in Schottland über eine riesige Steinbrücke mit 21 Bögen – genau wie der Zug aus den Zauberfilmen!' },
+  { id: 'ice3neo',              name: 'ICE 3neo',              speed: 320, country: '🇩🇪 Deutschland', year: 2022, fact: 'Der modernste ICE! Er hat sogar Fahrradplätze und spezielle Fenster für guten Handyempfang.' },
+  { id: 'pilatusbahn',          name: 'Pilatusbahn',           speed: 12,  country: '🇨🇭 Schweiz',     year: 1889, fact: 'Die steilste Zahnradbahn der Welt! Sie fährt gemütlich wie ein Fahrrad, klettert aber supersteil den Berg hoch.', pos: '65% 68%' },
+  { id: 'acela',                name: 'Amtrak Acela',          speed: 240, country: '🇺🇸 USA',         year: 2000, fact: 'Der schnellste Zug in Amerika! Er saust zwischen New York, Washington und Boston hin und her.' },
+  { id: 'molli',                name: 'Bäderbahn Molli',       speed: 40,  country: '🇩🇪 Deutschland', year: 1886, fact: 'Eine gemütliche Dampflok an der Ostsee. Sie bimmelt laut, wenn sie mitten durch die Stadtstraße fährt!', pos: '60% 55%' },
+  { id: 'ktx_sancheon',         name: 'KTX-Sancheon',          speed: 305, country: '🇰🇷 Südkorea',    year: 2010, fact: 'Seine spitze Nase wurde nach einem flinken Fisch geformt, damit er leise durch die Luft gleitet.' },
+  { id: 'iore',                 name: 'Erzzug-Lok IORE',       speed: 80,  country: '🇸🇪 Schweden / 🇳🇴 Norwegen', year: 2000, fact: 'Eine der stärksten E-Loks der Welt! Zwei Loks zusammen ziehen riesige Erzzüge durch Eis und Schnee.' },
+  { id: 'rocket',               name: 'Stephenson’s Rocket',   speed: 47,  country: '🇬🇧 England',     year: 1829, fact: 'Die berühmte gelbe Ur-Dampflok! Sie gewann 1829 ein großes Lok-Wettrennen und veränderte die Welt.', pos: '50% 72%' },
+  { id: 'dosto',                name: 'Doppelstockzug (RE)',   speed: 160, country: '🇩🇪 Deutschland', year: 1992, fact: 'Ein roter Regionalzug mit zwei Etagen. Kinder sitzen am liebsten ganz oben am Fenster!' },
+  { id: 'bernina_express',      name: 'Bernina Express',       speed: 100, country: '🇨🇭 Schweiz / 🇮🇹 Italien', year: 1973, fact: 'Fährt über ein rundes Kreisviadukt wie eine Achterbahn – von eisigen Gletschern bis zu Palmen!', pos: '55% 80%' },
+  { id: 'orient_express',       name: 'Orient-Express',        speed: 160, country: '🇪🇺 Europa',      year: 1883, fact: 'Der berühmteste Luxuszug der Geschichte! Innen funkelt er mit Holz, Samt und goldenen Lampen.', pos: '55% 65%' },
+  { id: 'schienenbus',          name: 'Schienenbus (VT 98)',   speed: 90,  country: '🇩🇪 Deutschland', year: 1955, fact: 'Ein knuffiger roter Mini-Zug, der aussieht wie ein Bus auf Schienen. Früher nannte man ihn „Retter der Nebenbahnen“.' },
+  { id: 'al_boraq',             name: 'Al Boraq',              speed: 320, country: '🇲🇦 Marokko',     year: 2018, fact: 'Der erste Schnellzug in Afrika! Mit zwei Stockwerken flitzt er an der Atlantikküste entlang.' },
+  { id: 'emd_f7',               name: 'EMD F7 (Santa Fe)',     speed: 165, country: '🇺🇸 USA',         year: 1949, fact: 'Eine legendäre amerikanische Diesellok mit runder „Bulldoggen-Nase“ in glänzendem Silber und Rot.' },
+  { id: 'darjeeling',           name: 'Darjeeling Toy Train',  speed: 20,  country: '🇮🇳 Indien',      year: 1881, fact: 'Die winzige blaue Dampflok wird liebevoll „Spielzeugzug“ genannt und schnauft hoch hinauf in den Himalaya.', pos: '65% 70%' },
+  { id: 'coradia_ilint',        name: 'Coradia iLint',         speed: 140, country: '🇩🇪 Deutschland', year: 2018, fact: 'Der erste Wasserstoff-Zug der Welt! Aus seinem Auspuff kommt kein Rauch, sondern nur reines Wasser – perfekt für den Becher-Zug!', pos: '40% 50%' },
 ];
 const CUPS_PER_CARD = 3;
 const MAX_SPEED = 450;

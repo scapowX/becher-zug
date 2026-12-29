@@ -138,5 +138,215 @@
   "artist": "User Alex Needham (own photography) on en.wikipedia",
   "license": "Public domain",
   "licenseUrl": ""
+ },
+ "doctor_yellow": {
+  "file": "doctor_yellow.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Type923-T4.jpg",
+  "artist": "MaedaAkihiko",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "zugspitzbahn": {
+  "file": "zugspitzbahn.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bayerische_Zugspitzbahn_Beh_4-4_309.jpg",
+  "artist": "Whgler",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "frecciarossa": {
+  "file": "frecciarossa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:FS_Trenitalia_ETR400_15_(50832499597).jpg",
+  "artist": "Nelso Silva from Porto, Portugal",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "br01": {
+  "file": "br01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:01118_Koenigstein.jpg",
+  "artist": "Eva K. / Eva K.",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "nightjet": {
+  "file": "nightjet.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Westbahnhof,_%C3%96BB_Nightjet_(2024).jpg",
+  "artist": "Kyah117",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "adler": {
+  "file": "adler.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Adler_May_2008_Fuerth_3.jpg",
+  "artist": "Magnus Gertkemper",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "ave_pato": {
+  "file": "ave_pato.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:S-102_Trainset.jpg",
+  "artist": "Samson Ng . D201@EAL",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "krokodil": {
+  "file": "krokodil.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Krokodil_Verkehrshaus.jpg",
+  "artist": "Nnd",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ubahn_berlin": {
+  "file": "ubahn_berlin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Berlin_U-Bahn_IK_at_Olympia-Stadion_(4).jpg",
+  "artist": "Bahnsteigkante from www.bahninfo-forum.de",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "shinkansen_0": {
+  "file": "shinkansen_0.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg",
+  "artist": "ナダテ at Japanese Wikipedia (Nadate)",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "br103": {
+  "file": "br103.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:103_184_DB_nahe_Osterm%C3%BCnchen_-_Bayern_(1)_(cropped).JPG",
+  "artist": "Steffs88",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "the_ghan": {
+  "file": "the_ghan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Journey_Beyond_Rail_Ghan_passenger_train.jpg",
+  "artist": "Tomoyn",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "taurus": {
+  "file": "taurus.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:%C3%96BB_Taurus.JPG",
+  "artist": "Balogh Zsolt",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "jacobite": {
+  "file": "jacobite.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Jacobite_Arriving_at_Mallaig_-_geograph.org.uk_-_3119099.jpg",
+  "artist": "Mary and Angus Hogg",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "ice3neo": {
+  "file": "ice3neo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:ICE3neo_db_driebergenzeist_20240719.jpg",
+  "artist": "Nickteeuwen",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "pilatusbahn": {
+  "file": "pilatusbahn.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pilatus1.jpg",
+  "artist": "JuergenG",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "acela": {
+  "file": "acela.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Northbound_Avelia_Liberty_at_Forest_Hills_on_first_day_of_revenue_service.jpg",
+  "artist": "4300streetcar",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "molli": {
+  "file": "molli.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:99_2323-6_street_running_through_Bad_Doberan._-_panoramio.jpg",
+  "artist": "simon tunstall",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "ktx_sancheon": {
+  "file": "ktx_sancheon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:KTX-Sancheon.jpg",
+  "artist": "Minseong Kim",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "iore": {
+  "file": "iore.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:IORE_108_Narvik_110713g.jpg",
+  "artist": "Michael Hanisch at German Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "rocket": {
+  "file": "rocket.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:York_-_National_Railway_Museum_-_1934_replica_of_Rocket_-_1.jpg",
+  "artist": "Benjamin Smith",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "dosto": {
+  "file": "dosto.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gie%C3%9Fen_Regionalexpress_Bahnhof01_2010-02-27.jpg",
+  "artist": "KlausFoehl",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "bernina_express": {
+  "file": "bernina_express.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:RhB_ABe_4-4_III_mit_Bernina-Express_am_Lago_Bianco.jpg",
+  "artist": "Kabelleger / David Gubler (http://www.bahnbilder.ch)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "orient_express": {
+  "file": "orient_express.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:VSOE_at_Nendeln.jpg",
+  "artist": "Kabelleger / David Gubler (http://www.bahnbilder.ch)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "schienenbus": {
+  "file": "schienenbus.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Schienenbus_der_Baureihe_795_(VT_95)_im_Bahnbetriebswerk_Gie%C3%9Fen,_August_1978.jpg",
+  "artist": "Mariolu04",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "al_boraq": {
+  "file": "al_boraq.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Al_Boraq_RGV2N2_at_Tanger_Ville.jpg",
+  "artist": "NicholasNCE",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "emd_f7": {
+  "file": "emd_f7.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:ATSF_309_(Flickr_22322834666).jpg",
+  "artist": "Roger Puta",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "coradia_ilint": {
+  "file": "coradia_ilint.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:InnoTrans_2016_%E2%80%93_Alstom_iLint_with_Fuel_Cell_Batteries_(29782914176).jpg",
+  "artist": "– FelixM –",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "glacier_express": {
+  "file": "glacier_express.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:RhB_Ge_4-4_II_614_Glacier_Express_on_Landwasser_Viaduct.jpg",
+  "artist": "Kabelleger / David Gubler",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "darjeeling": {
+  "file": "darjeeling.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:DarjeelingTrainFruitshopCrop.JPG",
+  "artist": "Arne Hückelheim",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
  }
 }
